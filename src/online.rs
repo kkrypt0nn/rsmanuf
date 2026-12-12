@@ -11,8 +11,8 @@ const TTL: Duration = Duration::from_secs(3600);
 
 static LAST_FETCHED: LazyLock<ArcSwap<SystemTime>> =
     LazyLock::new(|| ArcSwap::new(Arc::new(SystemTime::now())));
-static CONTENT: LazyLock<ArcSwap<BTreeMap<(u64, u8), String>>> =
-    LazyLock::new(|| ArcSwap::new(Arc::new(match fetch_manuf() {
+static CONTENT: LazyLock<ArcSwap<BTreeMap<(u64, u8), String>>> = LazyLock::new(|| {
+    ArcSwap::new(Arc::new(match fetch_manuf() {
         Ok(content) => {
             LAST_FETCHED.store(Arc::new(SystemTime::now()));
             content
@@ -22,7 +22,8 @@ static CONTENT: LazyLock<ArcSwap<BTreeMap<(u64, u8), String>>> =
             LAST_FETCHED.store(Arc::new(SystemTime::now()));
             helpers::parse_content(include_str!("manuf.txt"))
         }
-    })));
+    }))
+});
 
 #[cfg_attr(docsrs, doc(cfg(feature = "online")))]
 pub fn lookup(mac: impl Into<String>) -> Result<Option<String>, Error> {
@@ -44,7 +45,12 @@ pub fn lookup(mac: impl Into<String>) -> Result<Option<String>, Error> {
 fn fetch_manuf() -> Result<BTreeMap<(u64, u8), String>, Error> {
     let response = reqwest::blocking::get(
         "https://raw.githubusercontent.com/kkrypt0nn/manuf/refs/heads/main/manuf.txt",
-    ).map_err(Error::SendManufRequest)?.error_for_status().map_err(Error::ManufResponseStatusCode)?;
+    )
+    .map_err(Error::SendManufRequest)?
+    .error_for_status()
+    .map_err(Error::ManufResponseStatusCode)?;
 
-    Ok(helpers::parse_content(&response.text().map_err(Error::ManufResponseRetrieval)?))
+    Ok(helpers::parse_content(
+        &response.text().map_err(Error::ManufResponseRetrieval)?,
+    ))
 }

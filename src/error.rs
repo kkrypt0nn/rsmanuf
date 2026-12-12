@@ -3,7 +3,7 @@ use std::fmt::{self, Display, Formatter};
 #[derive(Debug)]
 pub enum Error {
     InvalidMacAddress,
-    
+
     #[cfg(feature = "online")]
     #[cfg_attr(docsrs, doc(cfg(feature = "online")))]
     SendManufRequest(reqwest::Error),
@@ -26,10 +26,15 @@ impl Display for Error {
             Self::SendManufRequest(error) => write!(f, "Unable to fetch manufacturer: {error}"),
 
             #[cfg(feature = "online")]
-            Self::ManufResponseRetrieval(error) => write!(f, "Unable to retrieve manufacturer response: {error}"),
+            Self::ManufResponseRetrieval(error) => {
+                write!(f, "Unable to retrieve manufacturer response: {error}")
+            }
 
             #[cfg(feature = "online")]
-            Self::ManufResponseStatusCode(error) => write!(f, "Got an invalid status code while fetching manufacturer: {error}"),
+            Self::ManufResponseStatusCode(error) => write!(
+                f,
+                "Got an invalid status code while fetching manufacturer: {error}"
+            ),
         }
     }
 }
@@ -40,7 +45,9 @@ impl std::error::Error for Error {
             Self::InvalidMacAddress => None,
 
             #[cfg(feature = "online")]
-            Self::SendManufRequest(error) | Self::ManufResponseRetrieval(error) | Self::ManufResponseStatusCode(error) => Some(error),
+            Self::SendManufRequest(error)
+            | Self::ManufResponseRetrieval(error)
+            | Self::ManufResponseStatusCode(error) => Some(error),
         }
     }
 }

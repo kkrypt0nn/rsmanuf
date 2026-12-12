@@ -11,14 +11,17 @@ pub use error::Error;
 
 static CONTENT: LazyLock<BTreeMap<(u64, u8), String>> =
     LazyLock::new(|| helpers::parse_content(include_str!("manuf.txt")));
-static MAC_REGEX: LazyLock<Regex> =
-    LazyLock::new(|| RegexBuilder::new(r"^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$")
+static MAC_REGEX: LazyLock<Regex> = LazyLock::new(|| {
+    RegexBuilder::new(r"^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$")
         .unicode(false)
         .build()
         .unwrap()
-    );
+});
 
-fn lookup_from_content(content: &BTreeMap<(u64, u8), String>, mac: impl Into<String>) -> Result<Option<String>, Error> {
+fn lookup_from_content(
+    content: &BTreeMap<(u64, u8), String>,
+    mac: impl Into<String>,
+) -> Result<Option<String>, Error> {
     let new_mac = mac.into().to_ascii_uppercase().replace('-', ":");
 
     if MAC_REGEX.find(new_mac.as_bytes()).is_none() {

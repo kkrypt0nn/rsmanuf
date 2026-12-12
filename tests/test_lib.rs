@@ -38,7 +38,9 @@ mod tests {
 
     #[test]
     fn invalid_address() {
-        let manuf = rsmanuf::lookup("G4:FC:E5:AD:BB:89").unwrap_err().to_string();
+        let manuf = rsmanuf::lookup("G4:FC:E5:AD:BB:89")
+            .unwrap_err()
+            .to_string();
         assert_eq!(manuf, "Invalid MAC address")
     }
 }

@@ -29,7 +29,8 @@ pub(crate) fn parse_content(source: &str) -> BTreeMap<(u64, u8), String> {
             continue;
         };
 
-        let (Some(mac), Some(mut manuf)) = (line.get(0..tab_index), line.get(tab_index + 1..)) else {
+        let (Some(mac), Some(mut manuf)) = (line.get(0..tab_index), line.get(tab_index + 1..))
+        else {
             continue;
         };
 
