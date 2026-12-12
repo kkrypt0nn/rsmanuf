@@ -8,16 +8,16 @@ categories = ["network-programming"]
 license = "MIT"
 readme = "README.md"
 include = [
-    "/Cargo.toml",
-    "/CODE_OF_CONDUCT.md",
-    "/CONTRIBUTING.md",
-    "/LICENSE.md",
-    "/README.md",
-    "/SECURITY.md",
-    "/examples/**",
-    "/src/**",
-    "/tests/**",
-    "manuf.txt",
+  "/Cargo.toml",
+  "/CODE_OF_CONDUCT.md",
+  "/CONTRIBUTING.md",
+  "/LICENSE.md",
+  "/README.md",
+  "/SECURITY.md",
+  "/examples/**",
+  "/src/**",
+  "/tests/**",
+  "manuf.txt",
 ]
 keywords = ["network", "mac", "manufacturer", "mac-address"]
 repository = "https://github.com/kkrypt0nn/rsmanuf"
@@ -35,5 +35,8 @@ online = ["dep:arc-swap", "dep:reqwest"]
 
 [dependencies]
 arc-swap = { version = "=1.9.3", optional = true }
-regex = "=1.13.1"
+regex = { version = "=1.13.1", default-features = false, features = [
+  "std",
+  "perf",
+] }
 reqwest = { version = "=0.13.5", features = ["blocking"], optional = true }
